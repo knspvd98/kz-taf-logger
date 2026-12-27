@@ -1,0 +1,59 @@
+name: Collect KZ TAF, METAR & NWP
+
+on:
+  schedule:
+    # Twice an hour (:05 and :35 UTC) so fresh :00-:08 TAF bulletins arrive before the :15Z model cutoff.
+    - cron: "5,35 * * * *"
+  workflow_dispatch:
+    inputs:
+      with_nwp:
+        description: "Force live NWP snapshot (GFS + ECMWF 48h)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kz-aviation-wx-log
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m unittest -v
+
+      - id: collect
+        name: Collect live TAF, METAR/SPECI (and 05/11/17/23Z NWP)
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.with_nwp }}" = "true" ]; then
+            python collect.py --with-nwp
+          else
+            python collect.py
+          fi
+
+      - name: Commit & push new daily observations
+        if: ${{ !cancelled() && (steps.collect.outcome == 'success' || steps.collect.outcome == 'failure') }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new records."
+            exit 0
+          fi
+          git commit -m "chore(data): collect $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push

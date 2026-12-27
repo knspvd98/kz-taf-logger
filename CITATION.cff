@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "kz-taf-logger: Append-Only Prospective Aviation Weather Logger"
+message: "If you use this logger or its archived observations, please cite it as below."
+type: software
+authors:
+  - given-names: Dias
+    family-names: Konyspayev
+    orcid: "https://orcid.org/0009-0006-0332-6200"
+repository-code: "https://github.com/knspvd98/kz-taf-logger"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-27"
+keywords:
+  - aviation-weather
+  - metar
+  - taf
+  - github-actions
+  - kazakhstan

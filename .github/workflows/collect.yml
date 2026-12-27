@@ -33,8 +33,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: python -m unittest -v
-
       - id: collect
         name: Collect live TAF, METAR/SPECI (and 05/11/17/23Z NWP)
         run: |
@@ -57,3 +55,7 @@ jobs:
           git commit -m "chore(data): collect $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push
+
+      - name: Run unit tests
+        if: always()
+        run: python -m unittest -v

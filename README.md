@@ -8,7 +8,7 @@ python collect.py
 python collect.py --with-nwp
 ```
 
-The hourly job collects the latest AWC TAF and three hours of METAR/SPECI for 19 Kazakhstan airports. It checks the current and previous UTC day for duplicates. Amendments with different raw text are retained. Each record carries the time the response was collected. A failed source returns a nonzero exit status. The workflow still saves successful sources.
+The twice-hourly job collects the latest AWC TAF and three hours of METAR/SPECI for 19 Kazakhstan airports plus 5 foreign validation airports (`UCFM`, `UCFO`, `LIML`, `EDDF`, `KSFO`). It checks the current and previous UTC day for duplicates. Amendments with different raw text are retained. Each record carries the time the response was collected. A failed source returns a nonzero exit status. The workflow still saves successful sources.
 
 The NWP archive records the next 48 full UTC hours from Open-Meteo for GFS seamless and ECMWF IFS 0.25°. The target cycle is the latest 00/06/12/18 UTC run at least five hours old. Open-Meteo cannot verify the initialization time, so `modelInitVerified` is false. These downscaled forecasts are separate from the dynamical.org inputs used in training and inference. ECMWF visibility and 80 m temperature can be null. A complete batch requires the same fetch timestamp, cycle and valid hourly data at all 19 stations. The force flag requests another fetch while keeping complete batches deduplicated.
 

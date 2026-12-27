@@ -49,7 +49,17 @@ AIRPORTS: dict[str, tuple[float, float]] = {
     "UAIT": (43.311, 68.551),
 }
 
+FOREIGN_AIRPORTS: dict[str, tuple[float, float]] = {
+    "UCFM": (43.0613, 74.4776),  # Bishkek (KG)
+    "UCFO": (40.6090, 72.7933),  # Osh (KG)
+    "LIML": (45.4451, 9.2767),   # Milan Linate (IT)
+    "EDDF": (50.0379, 8.5622),   # Frankfurt (DE)
+    "KSFO": (37.6213, -122.379), # San Francisco (US)
+}
+
+AWC_AIRPORTS: dict[str, tuple[float, float]] = {**AIRPORTS, **FOREIGN_AIRPORTS}
 ICAO_PARAM = ",".join(AIRPORTS.keys())
+AWC_ICAO_PARAM = ",".join(AWC_AIRPORTS.keys())
 USER_AGENT = "kz-aviation-wx-log/1.0"
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -106,12 +116,12 @@ def append_deduped(path: Path, records: list[dict], key_fn, fetched_at_utc: str)
 def collect_awc(kind: str, day: str, fetched_at_utc: str) -> int:
     if kind == "metar":
         # hours=3 ensures :30 reports and unscheduled SPECI between hourly runs are captured
-        url = f"https://aviationweather.gov/api/data/metar?ids={ICAO_PARAM}&format=json&hours=3"
+        url = f"https://aviationweather.gov/api/data/metar?ids={AWC_ICAO_PARAM}&format=json&hours=3"
         key_fn = lambda r: (r.get("icaoId"), r.get("obsTime"), r.get("metarType"), r.get("rawOb"))
     else:
         # /api/data/taf rejects `&hours=...`; always returns latest bulletin per station.
         # Include issueTime + rawTAF so TAF AMD amendments with the same validTimeFrom are kept.
-        url = f"https://aviationweather.gov/api/data/taf?ids={ICAO_PARAM}&format=json"
+        url = f"https://aviationweather.gov/api/data/taf?ids={AWC_ICAO_PARAM}&format=json"
         key_fn = lambda r: (r.get("icaoId"), r.get("issueTime"), r.get("rawTAF"))
 
     records = fetch_json(url)
@@ -127,7 +137,7 @@ def collect_awc(kind: str, day: str, fetched_at_utc: str) -> int:
         try:
             if (
                 not isinstance(r, dict)
-                or r.get("icaoId") not in AIRPORTS
+                or r.get("icaoId") not in AWC_AIRPORTS
                 or not isinstance(r.get(raw), str)
                 or r["icaoId"] not in r[raw].split()[:4]
                 or parse_utc(r.get(stamp)) > fetched_ts

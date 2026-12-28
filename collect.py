@@ -115,8 +115,8 @@ def append_deduped(path: Path, records: list[dict], key_fn, fetched_at_utc: str)
 
 def collect_awc(kind: str, day: str, fetched_at_utc: str) -> int:
     if kind == "metar":
-        # hours=3 ensures :30 reports and unscheduled SPECI between hourly runs are captured
-        url = f"https://aviationweather.gov/api/data/metar?ids={AWC_ICAO_PARAM}&format=json&hours=3"
+        # hours=12 buffers against GitHub Actions cron delays while deduplicating against today & yesterday
+        url = f"https://aviationweather.gov/api/data/metar?ids={AWC_ICAO_PARAM}&format=json&hours=12"
         key_fn = lambda r: (r.get("icaoId"), r.get("obsTime"), r.get("metarType"), r.get("rawOb"))
     else:
         # /api/data/taf rejects `&hours=...`; always returns latest bulletin per station.
